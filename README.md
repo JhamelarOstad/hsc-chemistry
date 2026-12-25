@@ -8,6 +8,7 @@ Interactive chapter lessons for HSC Chemistry. Tap the right side to go on and t
 | 1st Paper, Chapter 2: Qualitative Chemistry | [chem1-ch2](chem1-ch2/) |
 | 1st Paper, Chapter 4: Chemical Changes (MCQs to come) | [chem1-ch4](chem1-ch4/) |
 | 1st Paper, Chapter 5: Vocational Chemistry | [chem1-ch5](chem1-ch5/) |
+| 2nd Paper, Chapter 2: Organic Chemistry (MCQs to come) | [chem2-ch2](chem2-ch2/) |
 | 2nd Paper, Chapter 3: Quantitative Chemistry | [chem2-ch3](chem2-ch3/) |
 | 2nd Paper, Chapter 4: Electrochemistry | [chem2-ch4](chem2-ch4/) |
 | 2nd Paper, Chapter 5: Economic Chemistry | [chem2-ch5](chem2-ch5/) |
@@ -31,3 +32,5 @@ chem2-ch3 is a tribute to our chemistry teacher, Nazrul Sir, whose class notes m
 chem1-ch4 is a tribute to our chemistry teacher, Nazrul Sir, whose class notes made it possible.
 
 chem2-ch4 is a tribute to our chemistry teacher, Jahid Sir, whose class notes made it possible.
+
+chem2-ch2 is a tribute to our chemistry teacher, Jahid Sir, whose class notes made it possible.
