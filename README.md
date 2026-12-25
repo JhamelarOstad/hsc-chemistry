@@ -1,0 +1,21 @@
+# HSC Chemistry
+
+Interactive chapter lessons for HSC Chemistry. Tap the right side to go on and the left side to go back.
+
+| Chapter | Folder |
+|---|---|
+| 1st Paper, Chapter 2: Qualitative Chemistry | [chem1-ch2](chem1-ch2/) |
+
+Each lesson has short animated explanations, board MCQs, board CQs with solutions, and a timed exam.
+
+## Run it
+
+There is nothing to install or build. Download the repo and open `index.html` in a browser. The lessons load KaTeX and the Roboto Flex font from the internet.
+
+## Add a chapter
+
+Put the lesson in its own folder, named like `chem1-ch2`, with an `index.html` inside. Then add it to the table above and to the list in `index.html`.
+
+## Credits
+
+chem1-ch2 is a tribute to our chemistry teachers, Nazrul Sir and Jahid Sir. Their class notes made it possible.
