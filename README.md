@@ -4,6 +4,7 @@ Interactive chapter lessons for HSC Chemistry. Tap the right side to go on and t
 
 | Chapter | Folder |
 |---|---|
+| 1st Paper, Chapter 1: Safe Use of Laboratory (MCQ only) | [chem1-ch1](chem1-ch1/) |
 | 1st Paper, Chapter 2: Qualitative Chemistry | [chem1-ch2](chem1-ch2/) |
 | 2nd Paper, Chapter 3: Quantitative Chemistry | [chem2-ch3](chem2-ch3/) |
 | 2nd Paper, Chapter 5: Economic Chemistry | [chem2-ch5](chem2-ch5/) |
