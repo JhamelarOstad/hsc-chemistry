@@ -6,6 +6,7 @@ Interactive chapter lessons for HSC Chemistry. Tap the right side to go on and t
 |---|---|
 | 1st Paper, Chapter 2: Qualitative Chemistry | [chem1-ch2](chem1-ch2/) |
 | 2nd Paper, Chapter 3: Quantitative Chemistry | [chem2-ch3](chem2-ch3/) |
+| 2nd Paper, Chapter 5: Economic Chemistry | [chem2-ch5](chem2-ch5/) |
 
 Each lesson has short animated explanations, board MCQs, board CQs with solutions, and a timed exam.
 
