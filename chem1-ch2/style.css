@@ -102,3 +102,39 @@ details{background:none;border:1.5px dashed #6A4FA3;border-radius:1.2em}summary{
 .trib .dz{animation:drift var(--t) ease-in-out var(--w) infinite alternate}.trib .dz.sm{animation-name:drift2}.trib .dz .spin{animation-duration:26s}
 @keyframes drift{from{translate:0 calc(var(--H)*-.016);rotate:calc(var(--d)*-7deg)}to{translate:0 calc(var(--H)*.016);rotate:calc(var(--d)*7deg)}}
 @keyframes drift2{from{translate:calc(var(--d)*var(--H)*-.02) calc(var(--H)*.022);rotate:calc(var(--d)*-22deg);scale:.88}to{translate:calc(var(--d)*var(--H)*.02) calc(var(--H)*-.022);rotate:calc(var(--d)*22deg);scale:1.1}}
+
+/* sentences on their own lines, coloured hints */
+.ln1{display:block}.ln1+.ln1{margin-top:.3em}li .ln1+.ln1,.card .ln1+.ln1{margin-top:.12em}
+b.gd{color:var(--gold)!important;font-weight:680}s{color:var(--bad);opacity:.75;text-decoration-thickness:2px}
+.dot{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;margin-right:.45em;box-shadow:0 0 0 1.5px #ffffff2e}.dot.rb{background:linear-gradient(90deg,#8B5CF6,#3B9DFF,#3CCB6C,#F5E04A,#FF4D4D)}
+.hint{--c:#8FD0F5;--g:#122B3F;font-size:.92em;color:#DDF1FD;background:var(--g);border-radius:1.2em;padding:.6em .95em .7em;display:grid;gap:.25em;border-left:.3em solid var(--c)}
+.hint u{text-decoration:none;color:var(--c);font-weight:700;font-size:.86em}.hint b{color:var(--c)}.hint.hk{--c:var(--gold);--g:#3A2D12;color:#FFF1CC}.hint.cf{--c:var(--bad);--g:#421C2B;color:#FFE1E5}
+.card.hk{background:#3A2D12!important;color:#FFF1CC}.card.hk h3{color:var(--gold)}
+/* full pages use the whole panel */
+.full .scr>.in{max-width:none}.stp.full:not(.all) .in,.stp:not(.all):not(.keep) .in{font-size:1em}.stp.full .in,.full .in{flex:1 0 auto;margin:0;grid-template-rows:min-content;grid-auto-rows:auto;align-content:stretch}
+.stp:not(.keep) .in h2,.full .in h2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3em 1em;color:var(--link);font-size:1.2em!important}h2 .tag{font-size:.56em;letter-spacing:0}
+.full .in>*{align-self:center}.full .in>.tw,.full .in>.cards,.full .in>.flow,.full .in>.qa,.full .in>.sol{align-self:stretch}.full .tw{display:grid}.full .cards{grid-auto-rows:1fr}.full .cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.full .card{align-content:center;gap:.5em}.card.pic{justify-items:center;text-align:center}.card.pic ul{text-align:left}.card.pic h3{font-size:1.1em}.ico{width:100%;max-width:15em;height:auto;max-height:calc(var(--H)*.2)}.short .ico{max-height:calc(var(--H)*.17)}
+.full .sol{align-content:center}.full .sol .part{grid-template-columns:minmax(0,1fr) auto}
+.qa{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:1em}.qs{background:#0B0713;border-radius:1.3em;padding:1em 1.15em;display:grid;gap:.9em;align-content:center;min-width:0}.qs .he{border-top:2px solid var(--line);padding-top:.7em;display:grid;gap:.25em;color:#D5C9EC;font-size:.92em}
+.flow>div{display:grid;align-content:center;gap:.4em}.flow>div>u{text-decoration:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--main);display:grid;place-items:center;font-weight:700}.stem .flow>div>u{display:none}.two .flow>div>u{display:none}
+/* pieces that are still to come keep their place */
+.stp:not(.all) .card.wait,.stp:not(.all) .flow>.wait{visibility:visible;background:#1F1732}.stp:not(.all) .card.wait>*,.stp:not(.all) .flow>.wait>*{visibility:hidden}.stp:not(.all) .flow>.wait:before{opacity:.25}
+.stp:not(.all) tr.wait{visibility:visible}.stp:not(.all) tr.wait td{background:#1F1732;color:transparent!important}.stp:not(.all) tr.wait td *{visibility:hidden}
+.stp .sol .wait{display:revert;visibility:hidden}.stp .sol .part.wait,.stp .sol .end.wait{display:grid}.stp .sol .end.wait{display:block}.stp .old{opacity:.8}.stp.full .old{opacity:1}
+/* question left, answer right */
+.quiz{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}.quiz .opts{gap:.6em}.quiz .opt{min-height:3.3em}.quiz h2{font-size:1.45em}.hidn{visibility:hidden}.quiz .pane{grid-template-rows:minmax(0,1fr)}.quiz .hid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:1.35em}
+.score .pane>svg{width:100%;height:100%;padding:1em}
+.cover .cv{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:1em;padding:1em 2.5em;min-height:0}.cover .l{display:grid;gap:.9em;font-size:1.3em}.cover h1{font-size:min(calc(var(--W)*.043),calc(var(--H)*.1))}.cover svg{width:100%;height:calc(var(--H)*.72)}.short .cover .l{font-size:1.1em;gap:.6em}
+.stp:not(.all) .card.hk.wait{background:#2A2215!important}
+.stp:not(.keep) .in h2:not(:has(>.tag)),.full .in h2:not(:has(>.tag)){display:block}.fig{container-type:size}
+.cards.c4{gap:.6em}.c4 .card{padding:.6em .8em;gap:.3em}.c4 .ico{max-height:calc(var(--H)*.155)}
+.full .sol:has(.part+.part){grid-template-columns:repeat(2,minmax(0,1fr));gap:.8em 1.6em}.full .sol:has(.part+.part)>:not(.part),.full .sol>.part:nth-child(odd of .part):not(:has(~.part)){grid-column:1/-1}.full .sol>.part{background:var(--high);border-radius:1.3em;padding:.8em 1em}
+.why .katex,.rv .katex{white-space:normal}.why,.rv,.why>p{min-width:0}
+.cover .l{font-size:1.65em}.short .cover .l{font-size:1.3em}.cards.c4:has([data-fl]) .ico{max-height:calc(var(--H)*.135)}
+.short .c4 .ico{max-height:calc(var(--H)*.26)}
+.rv ol,ul,ol,.opts:not(.x2),.why,.why>div,.why .hint{grid-template-columns:minmax(0,1fr)}.opt .katex{white-space:normal}.opt>span{flex:1;overflow-x:clip}
+body:not(.short) .home{overflow:hidden;display:grid}body:not(.short) .home .grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr 1fr}
+body:not(.short) .tc{font-size:min(1.12em,calc(var(--W)*.0155));padding:1.2em 1.25em;gap:.6em;grid-template-rows:auto auto auto 1fr auto}body:not(.short) .tc .no{font-size:2.6em;line-height:1;font-weight:760}body:not(.short) .tc.ex .no{font-size:1.4em}body:not(.short) .tc b{font-size:1.22em}body:not(.short) .tc small{font-size:.95em}
+body:not(.short) .exam{grid-template-columns:minmax(0,1fr) 19em}body:not(.short) .exam .clock{font-size:3.4em}
+body:not(.short) .home{overflow:auto}body:not(.short) .home .grid{grid-template-rows:repeat(2,minmax(min-content,1fr))}body:not(.short) .tc{font-size:min(.96em,calc(var(--W)*.0132));padding:1em 1.1em;gap:.45em}body:not(.short) .tc .no{font-size:2.1em}
