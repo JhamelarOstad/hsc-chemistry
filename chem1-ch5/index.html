@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vocational Chemistry</title>
+<meta name="claude:search" content="Interactive HSC Chemistry 1st Paper Chapter 5 lesson: food preservatives, antioxidants, chelating agents, vinegar from sugar and starch, quick vinegar process, how vinegar preserves food, toilet cleaner, glass cleaner, board MCQs and CQs, 25-minute exam">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+<header id="top">
+<button type="button" id="menu" class="ib" aria-label="Topics" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+<div id="where"><b></b><span></span></div>
+<div id="bar" aria-hidden="true"></div>
+<button type="button" id="snd" class="ib" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="w" d="M16.5 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+<button type="button" id="full" class="ib" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5"/></svg></button>
+<button type="button" id="prev" class="ib" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button>
+<button type="button" id="next" class="ib go" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9.500 5.500 16 12l-6.500 6.500"/></svg></button>
+</header>
+<main id="stage"></main>
+<nav id="toc" hidden></nav>
+<div id="dlg" hidden></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/mhchem.min.js"></script>
+<script>const TOPICS=[];</script>
+<script src="mcq.js?v=1"></script><script src="cq.js?v=1"></script>
+<script src="t1.js?v=1"></script><script src="t2.js?v=1"></script><script>TOPICS.sort((a,b)=>a.id-b.id)</script>
+<script src="figures.js?v=1"></script><script src="engine.js?v=1"></script><script src="exam.js?v=1"></script><script src="app.js?v=1"></script>
+</body>
+</html>
