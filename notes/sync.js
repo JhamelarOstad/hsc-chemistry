@@ -13,7 +13,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 let seen;
 async function stamp(){let raw=null;try{raw=localStorage.getItem(STORE)}catch(e){}if(raw===seen)return;seen=raw;const rec=(await DB.all('prog',LESSON))[0],f=rec?{...rec.f}:{},now=rec?Date.now():1,F=flat(JSON.parse(raw||'{}'));let ch=!rec;
  for(const k in F)if(!f[k]||!same(f[k][0],F[k])){f[k]=[F[k],now];ch=true}if(ch)await DB.put('prog',[{l:LESSON,store:STORE,f}])}
-stamp();setInterval(()=>{if(!document.hidden)stamp()},4000);addEventListener('pagehide',()=>stamp());
+stamp();setInterval(()=>{if(!document.hidden){stamp();mark()}},4000);addEventListener('pagehide',()=>stamp());
 const pickP=(k,a,b)=>!a?b:!b?a:/^max\//.test(k)?(b[0]>a[0]?b:a):b[1]>a[1]||b[1]===a[1]&&JSON.stringify(b[0]??0)>JSON.stringify(a[0]??0)?b:a;
 function applyP(store,f){let d={};try{d=JSON.parse(localStorage.getItem(store))||{}}catch(e){}const mine=store===STORE;if(mine)d=Store.d;
  for(const k in f){const i=k.indexOf('/');if(k==='ex'&&d.ex&&!d.ex.over)continue;// never touch an exam that is running
@@ -29,12 +29,12 @@ const okItem=n=>n&&str(n.id,40)&&str(n.l,40)&&num(n.u)&&n.u<Date.now()+864e5*2&&
 const KEYS=/^[\w-]{1,40}$/,okPath=k=>!/(^|\/)(__proto__|constructor|prototype)(\/|$)/.test(k);
 const clean=f=>({l:f.l,items:(Array.isArray(f.items)?f.items:[]).filter(n=>okItem(n)&&n.l===f.l),store:KEYS.test(f.store||'')&&/^c\dc\dv\d+$/.test(f.store)?f.store:null,prog:Object.fromEntries(Object.entries(f.prog||{}).filter(([k,v])=>okPath(k)&&Array.isArray(v)&&v.length===2&&num(v[1])))});
 // Takes the other copies of one lesson in, and returns the merged file and whether they lacked anything
-async function merge(l,others){const loc=new Map((await DB.all('items',l)).map(n=>[n.id,n])),rec=(await DB.all('prog',l))[0]||{l,f:{}},add=new Map,all=new Map(loc),f={...rec.f};let store=rec.store,got=0,pch=false;
+async function merge(l,others){const loc=new Map((await DB.all('items',l)).map(n=>[n.id,n])),rec=(await DB.all('prog',l))[0]||{l,f:{}},add=new Map,all=new Map(loc),f={...rec.f};let store=rec.store,got=0,pch=false;const mine=JSON.stringify(f);
  for(const o of others){for(const n of o.items)if(wins(n,all.get(n.id))){const w=loc.get(n.id);if(!n.x||w&&!w.x)got++;all.set(n.id,n);add.set(n.id,n)}store=store||o.store;for(const k in o.prog){const p=pickP(k,f[k],o.prog[k]);if(p!==f[k]){f[k]=p;pch=true}}}
  if(add.size)await DB.put('items',[...add.values()]);if(pch&&store){await DB.put('prog',[{l,store,f}]);applyP(store,f);if(store===STORE)seen=localStorage.getItem(STORE)}
  const file={v:1,l,store,items:[...all.values()],prog:f};
  const ids=others.length===1?new Map(others[0].items.map(n=>[n.id,n])):null,need=!ids||[...all.values()].some(n=>!same(n,ids.get(n.id)))||Object.keys(f).some(k=>!same(f[k],others[0].prog[k]));
- return {file,need,got}}
+ return {file,need,got,moved:pch&&JSON.stringify(f)!==mine}}
 async function lessons(){const s=new Set([LESSON]);(await DB.all('items')).forEach(n=>s.add(n.l));(await DB.all('prog')).forEach(p=>s.add(p.l));return s}
 // Show what arrived without moving the person to another screen
 async function shown(){await Notes.load();if(App.r==='start')App.start();else if(App.r==='home')App.home()}
@@ -42,7 +42,7 @@ async function shown(){await Notes.load();if(App.r==='start')App.start();else if
 // ---- backup file
 async function save(){await stamp();const out={app:'hsc-chemistry-notes',v:1,saved:new Date().toISOString(),lessons:[]};for(const l of await lessons())out.lessons.push((await merge(l,[])).file);
  const u=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'})),a=el(`<a download="hsc-chemistry-notes-${new Date().toLocaleDateString('en-CA')}.json"></a>`,document.body);a.href=u;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);say('Backup file saved to your downloads.')}
-async function open(file){try{const d=JSON.parse(await file.text());if(d.app!=='hsc-chemistry-notes'||!Array.isArray(d.lessons))throw 0;await stamp();let n=0;for(const f of d.lessons)if(f&&KEYS.test(f.l||''))n+=(await merge(f.l,[clean(f)])).got;await shown();Notes.refresh();say(n?`Backup opened. ${n} ${n>1?'notes':'note'} added or updated.`:'Backup opened. Your notes were already up to date.')}catch(e){say('That is not a notes backup file.')}}
+async function open(file){try{const d=JSON.parse(await file.text());if(d.app!=='hsc-chemistry-notes'||!Array.isArray(d.lessons))throw 0;await stamp();let n=0,pr=false;for(const f of d.lessons)if(f&&KEYS.test(f.l||'')){const m=await merge(f.l,[clean(f)]);n+=m.got;pr=pr||m.moved}await shown();Notes.refresh();say(n||pr?`Backup opened. Added ${[n&&`${n} ${n>1?'notes':'note'}`,pr&&'your progress'].filter(Boolean).join(' and ')}.`:'Backup opened. This device was already up to date.')}catch(e){say('That is not a notes backup file.')}}
 
 // ---- Google. The access token lives in memory only and lasts about an hour, so Google may show a quick window again later.
 let tok=null,client=null,busy=false,wait=null,msg='';
@@ -57,10 +57,10 @@ const drive={
  async write(id,l,body){const f='fields=id,md5Checksum';if(id)return(await api(`${UP}/${id}?uploadType=media&${f}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})).json();
   const b='hscnotes'+Math.random().toString(36).slice(2);return(await api(`${UP}?uploadType=multipart&${f}`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:l+'.json',parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})).json()},
  del(id){return api(API+'files/'+id,{method:'DELETE'})}};
-async function sync(){await stamp();const L=await drive.list(),by={};L.forEach(f=>{const m=f.name.match(/^([\w-]{1,40})\.json$/);if(m)(by[m[1]]=by[m[1]]||[]).push(f)});const all=await lessons();Object.keys(by).forEach(l=>all.add(l));let got=0;const sum={};
+async function sync(){await stamp();const L=await drive.list(),by={};L.forEach(f=>{const m=f.name.match(/^([\w-]{1,40})\.json$/);if(m)(by[m[1]]=by[m[1]]||[]).push(f)});const all=await lessons();Object.keys(by).forEach(l=>all.add(l));let got=0,moved=false;
  for(const l of all){const F=by[l]||[],others=[];for(const f of F){const d=await drive.read(f.id);others.push(clean({...d,l}))}
-  const m=await merge(l,others);got+=m.got;if(m.need&&(m.file.items.length||Object.keys(m.file.prog).length))await drive.write(F[0]&&F[0].id,l,JSON.stringify(m.file));for(const f of F.slice(1))await drive.del(f.id)}
- me.set({last:Date.now()});await shown();return got}
+  const m=await merge(l,others);got+=m.got;if(l===LESSON&&m.moved)moved=true;if(m.need&&(m.file.items.length||Object.keys(m.file.prog).length))await drive.write(F[0]&&F[0].id,l,JSON.stringify(m.file));for(const f of F.slice(1))await drive.del(f.id)}
+ me.set({last:Date.now()});await shown();return [got,moved]}
 function token(){return new Promise((ok,no)=>{if(tok&&tok.end>Date.now()+6e4)return ok();
  client=google.accounts.oauth2.initTokenClient({client_id:NOTES_CONFIG.clientId,scope:SCOPE,callback:r=>{if(r.error)return no(Error(r.error==='access_denied'?'Google sign-in was cancelled.':'Google sign-in did not work. Try again.'));if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return no(Error('Sync needs the Drive permission. Tap Sync now again and allow it.'));tok={t:r.access_token,end:Date.now()+r.expires_in*1000};ok()},
   error_callback:e=>no(Error(e.type==='popup_failed_to_open'?'Your browser blocked the Google window. Allow pop-ups for this site, then try again.':'The Google window was closed before it finished.'))});
@@ -70,15 +70,20 @@ async function now(){if(busy)return;busy=true;const had=tok;msg='Waiting for Goo
   if(tok!==had){let w=null;try{w=(await(await api(API+'about?fields=user(emailAddress)')).json()).user.emailAddress}catch(e){if(e instanceof Expired)throw e}
    if(w&&me.d.was&&me.d.was!==w&&!confirm(`Notes on this device were last synced with ${me.d.was}.\n\nAdd them to ${w} too?`)){tok=null;msg='Nothing was synced.';return}
    me.set({email:w||me.d.email||'',on:true,was:w||me.d.was})}
-  msg='Syncing…';paint();const n=await sync();msg=n?`Done. ${n} ${n>1?'notes':'note'} added or updated on this device.`:'Done. Everything is up to date.'}
+  msg='Syncing…';paint();const [n,moved]=await sync(),w=[n&&`${n} ${n>1?'notes':'note'}`,moved&&'your progress'].filter(Boolean).join(' and ');msg=w?`Done. This device now has ${w} from your other device.`:'Done. Notes and progress are up to date.';mark()}
  catch(e){msg=e instanceof Expired?'Google signed you out. Tap Sync now again.':e.message}finally{busy=false;paint()}}
 async function wipe(){if(!confirm('Delete the copy of your notes and progress in your Google Drive? Notes on this device stay.'))return;busy=true;msg='Deleting…';paint();try{await token();for(const f of await drive.list())await drive.del(f.id);me.set({last:0});msg='The Drive copy is deleted.'}catch(e){msg=e instanceof Expired?'Google signed you out. Try again.':e.message}finally{busy=false;paint()}}
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?`${m} min ago`:new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
+// Where the person got to in this lesson, in words
+const where=()=>{const t=TOPICS[Store.d.last-1];if(!t)return null;const n=App.beats(t.id).length,q=Object.values(Store.d.m||{}).filter(v=>v!=null).length,sc=Object.values(Store.d.sc||{});return {t,text:`${t.name}, screen ${Math.min(n,(Store.get('pos',t.id)||0)+1)} of ${n}. ${q} ${q===1?'MCQ':'MCQs'} answered.${sc.length?` Best exam score: ${Math.max(...sc)} out of 25.`:''}`}};
+// A dot on the cloud when connected and this device has notes that are not in Drive yet
+const mark=()=>Notes.clouds.forEach(b=>b.classList.toggle('due',!!me.d.on&&canGoogle()&&[...Notes.items.values()].some(x=>x.u>(me.d.last||0))));
 let box=null,ready=false;
 function fill(b){box=b;msg=busy?msg:'';paint();if(canGoogle()&&!inApp&&!ready)gis().then(()=>{ready=true;paint()},()=>{msg='Could not reach Google. Check your internet, then open this again.';paint()})}
-function paint(){if(!box||!box.isConnected)return;const G=canGoogle(),c=me.d.on,n=[...Notes.items.values()].filter(x=>x.u>(me.d.last||0)).length;
+function paint(){if(!box||!box.isConnected)return;const G=canGoogle(),c=me.d.on,W=where(),n=[...Notes.items.values()].filter(x=>x.u>(me.d.last||0)).length;
  box.innerHTML=`${G?`<div class="cd"><h3>Google Drive sync</h3>${inApp?'<p>Google sign-in does not work inside this app. Open the page in Chrome or Safari to sync.</p>':`<p class="ac"></p><div class="row"><button type="button" class="btn go" ${busy||!ready?'disabled':''}>${c?'Sync now':'Connect Google'}</button>${c?`<button type="button" class="ntl off" ${busy?'disabled':''}>Disconnect</button><button type="button" class="ntl wp" ${busy||!ready?'disabled':''}>Delete Drive copy</button>`:''}</div>`}<p class="ms" role="status"></p></div>`:''}
- <div class="cd"><h3>Backup file</h3><p>${G?'No Google account? Move':'Notes stay in this browser on this device. To move'} your notes and progress with a file${G?'.':', save a backup here and open it on the other device.'}</p><div class="row"><button type="button" class="btn ton sv">Save backup</button><button type="button" class="btn ton op">Open backup</button><input type="file" accept=".json,application/json" hidden></div></div>`;
+ <div class="cd"><h3>Backup file</h3><p>${G?'No Google account? Move':'Notes stay in this browser on this device. To move'} your notes and progress with a file${G?'.':', save a backup here and open it on the other device.'}</p><div class="row"><button type="button" class="btn ton sv">Save backup</button><button type="button" class="btn ton op">Open backup</button><input type="file" accept=".json,application/json" hidden></div></div>${W?`<div class="cd pr"><div><h3>Your progress</h3><p>${W.text}</p></div><button type="button" class="ntl ct">Continue</button></div>`:''}`;
+ if(W)$('.ct',box).onclick=()=>{Notes.close();App.open(W.t.id)};
  if(G&&!inApp){$('.ac',box).textContent=c?`${me.d.email||'Connected'}. ${me.d.last?`Last synced ${ago(me.d.last)}.`:'Not synced yet.'}${n&&me.d.last?` ${n} new ${n>1?'changes':'change'} here.`:''}`:'Keep the same notes and progress on your phone and laptop. They go to a hidden folder in your own Drive that only this site can open.';$('.go',box).onclick=now;if(c){$('.off',box).onclick=()=>{tok=null;me.set({on:false,email:'',last:0});msg='Disconnected on this device. Your notes stay here.';paint()};$('.wp',box).onclick=wipe}}
  if(G)$('.ms',box).textContent=msg;const f=$('input',box);$('.sv',box).onclick=save;$('.op',box).onclick=()=>f.click();f.onchange=()=>f.files[0]&&open(f.files[0])}
 return {fill,nudge(){if(me.d.on&&!me.d.nudged){me.set({nudged:1});say('Saved here. Tap the cloud to sync.')}},_:{stamp,merge,clean,lessons}};

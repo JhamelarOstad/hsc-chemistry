@@ -5,7 +5,7 @@
 .tb1{position:absolute;max-width:min(17em,70%);width:max-content;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;padding:.35em .65em;border-radius:.8em;background:#1D1430F2;border:1.5px solid var(--c);color:var(--c);font-weight:550}
 #ntb{display:none;flex:1;align-items:center;gap:.3em;min-width:0}
 .noting #ntb{display:flex}.noting #menu,.noting #where,.noting #bar,.noting #snd,.noting #full,.noting #note,.noting #site{display:none!important}
-#ntb .ib[aria-pressed=true]{background:var(--main)}#ntb .cl i{width:1.35em;height:1.35em;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}#ntb .sy{margin-left:auto}#ntb .un{margin-left:.5em}
+#ntb .ib[aria-pressed=true]{background:var(--main)}#ntb .cl i{width:1.35em;height:1.35em;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}#ntb .un{margin-left:.5em}
 .ntl{color:#D9C8FF;background:var(--head);border-radius:2em;padding:.35em 1em;font-weight:620;min-height:40px;white-space:nowrap}.ntl:hover{background:#3E2475}.ntl:disabled,.btn:disabled{opacity:.4;cursor:default}
 #ntb .dn{background:var(--link);color:#1A0B33}
 #ntp{position:absolute;z-index:6;top:3.5em;left:50%;transform:translateX(-50%);background:var(--high);border-radius:1.6em;padding:.5em .7em;display:flex;gap:1em;box-shadow:0 12px 40px #000c;max-width:96%}
@@ -24,3 +24,8 @@
 #nt [hidden],#nt[hidden],#ntp[hidden],#ntd[hidden]{display:none!important}
 #ntb button:focus-visible,#ntd button:focus-visible,#ntp button:focus-visible,#nted button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 @media (max-width:640px),(max-height:640px) and (max-width:700px){#ntb{gap:.15em}}
+#cloud0{position:absolute;z-index:4;top:.7em;right:calc(.7em + env(safe-area-inset-right))}.ntc{position:relative}.ntc.due:after{content:"";position:absolute;top:.15em;right:.15em;width:.6em;height:.6em;border-radius:50%;background:var(--accent)}
+#cloud0[hidden]{display:none}#ntd .pr{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:1em}#ntd .pr>div{display:grid;gap:.2em;min-width:0}
+/* small phones: the two extra buttons must not touch the site link */
+.slim #top{gap:.25em}.slim #top .ib{min-width:34px;width:34px}.slim #top .ib.go{width:42px}.slim #top #where{max-width:27%}.slim #top~#site,.slim #site{transform:translateX(-68%);padding-inline:.3em}.slim:has(.start,.trib,.bye) #site{transform:translateX(-50%)}
+.short .start .co{font-size:.82em}
