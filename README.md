@@ -25,6 +25,17 @@ There is nothing to install or build. Download the repo and open `index.html` in
 
 Put the lesson in its own folder, named like `chem1-ch2`, with an `index.html` inside. Then add it to the table above and to the list in `index.html`.
 
+## Notes and sync
+
+`notes/` holds the pen, highlighter, eraser, text boxes, backup file and Google Drive sync. All lessons share it. To add it to a lesson, put these lines before `</body>` in its `index.html`, with the lesson's folder name and the `localStorage` key from its `engine.js`:
+
+```html
+<link rel="stylesheet" href="../notes/notes.css?v=1">
+<script src="../notes/config.js?v=1"></script><script src="../notes/notes.js?v=1" data-lesson="chem1-ch2" data-store="c1c2v2"></script><script src="../notes/sync.js?v=1"></script>
+```
+
+Google sync is off until `notes/config.js` has an OAuth client ID. With `openToAll:false`, only people who open a lesson with `?sync=test` see the Google button.
+
 ## Credits
 
 chem1-ch2 is a tribute to our chemistry teachers, Nazrul Sir and Jahid Sir. Their class notes made it possible.
