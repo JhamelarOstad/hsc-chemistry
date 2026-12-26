@@ -1,6 +1,6 @@
 // Site link, start-screen credits and closing screen. The same file is in every lesson folder.
 const SITE='jhamelar-ostad.s.gy',SITE_A=`href="https://${SITE}" target="_blank" rel="noopener"`;
-const CREDITS=`<div class="cred"><div><p>Directed by: Zamee</p><p class="cl">Made with Claude Opus 5.6</p></div><div><p>Beta tested by:</p><p>Zaima Khanam Warda, Radon'26</p><p>Zaarin Sabah Zinia, Radon'26</p></div></div>`;
+const CREDITS=`<div class="cred"><div><p>Directed by: Zamee</p><p class="cl">Made with Claude Opus 5.6</p></div><div class="bt"><p>Beta tested by:</p><p>Zaima Khanam Warda, Radon'26</p><p>Zaarin Sabah Zinia, Radon'26</p><p>Tashif Islam Shrayon, Radon'26</p></div></div>`;
 document.querySelector('#top').insertAdjacentHTML('afterend',`<a id="site" ${SITE_A}>${SITE}</a>`);
 const End={
  // Drifting shapes behind the link: [left %, top %, size, speed in s, drawing]
