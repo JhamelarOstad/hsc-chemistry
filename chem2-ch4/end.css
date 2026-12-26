@@ -15,6 +15,5 @@
 .bye .hm{position:absolute;bottom:calc(var(--H)*.06);left:50%;transform:translateX(-50%);z-index:1}
 @media (prefers-reduced-motion:reduce){.bye .bz{animation:none}}
 .start .l:has(.co) h1{font-size:min(calc(var(--W)*.054),calc(var(--H)*.12))}
-/* phones: names in two columns, so the list stays clear of the buttons */
-.short .start .bt{display:grid;grid-template-columns:auto auto;column-gap:1.4em;white-space:nowrap}.short .start .bt p:first-child{grid-column:1/-1}
+/* phones: smaller buttons keep the credits clear */
 .short .start .l:has(.co) .btn{min-height:40px;padding:.3em 1.2em;font-size:.88em}.short .start .l:has(.co) .row{gap:.4em}.short .start .l:has(.co){gap:.45em}
