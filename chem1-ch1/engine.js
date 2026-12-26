@@ -54,16 +54,17 @@ const page=(h,body,max='none',stp)=>({html:()=>{const a=body.find(x=>x.a),B=body
 const cover=(h,body,big,n=9,c='#7C3AED',ink='#fff')=>({html:()=>`<div class="beat full cover"><div class="pane"><div class="cv"><div class="l"><h1>${M(h)}</h1>${body.map(R).join('')}</div>${shape(big,n,c,ink)}</div></div></div>`});
 const shape=(big,n=9,c='#7C3AED',ink='#fff')=>`<svg viewBox="-200 -200 400 400" aria-hidden="true"><path class="spin" d="${ck(12,188,.05)}" fill="#251B3A"/><path class="spin" style="animation-duration:46s;animation-direction:reverse" d="${ck(n,142,.08)}" fill="${c}"/><text y="${String(big).length>3?26:38}" text-anchor="middle" font-size="${String(big).length>3?76:110}" font-weight="760" fill="${ink}">${big}</text></svg>`;
 // Splits a screen into pieces. data-g says which piece of the talk, data-k at which tap it shows.
+// Tables, cards and bullet lists come all at once. With mk they go line by line, because each line lights up a part of the figure.
 const tlen=e=>{const c=e.cloneNode(true);$$('.katex-mathml',c).forEach(x=>x.remove());return c.textContent.trim().length};
-function plan(box){let k=0,G=-1,last='',glen=0,eqs=0;const put=(e,j)=>{e.dataset.k=j};
+function plan(box,mk){let k=0,G=-1,last='',glen=0,eqs=0;const put=(e,j)=>{e.dataset.k=j};
  for(const e of [...box.children]){if(e.matches('h2,.ctl,.stem,.meta,.q'))continue;if(e.matches('.qa')){G++;e.dataset.g=G;[...$('.sol',e).children].flatMap(x=>x.matches('.part')?[...$('.ln',x).children]:[x]).forEach(x=>put(x,++k));last='b';continue}const n=tlen(e),ty=e.matches('.hint')?'s':e.matches('p')?'p':e.matches('.eq,.mot')?'e':e.matches('.tag')?'a':e.matches('details')?'o':'b';
   const fresh=()=>{G++;glen=0;eqs=0};let own=1;
   if(ty==='a'||ty==='o'){if(G<0){fresh();k++}own=0;put(e,k)}
   else if(ty==='s'){fresh();put(e,++k)}
   else if(ty==='p'){const j=G>=0&&((last==='p'&&n<=62&&glen<=85)||(last==='e'&&n<=62&&glen<=100));if(!j)fresh();put(e,++k)}
   else if(ty==='e'){if(last==='p'&&!eqs)put(e,k);else if(last==='e'&&eqs<3)put(e,++k);else{fresh();put(e,++k)}eqs++}
-  else{const sol=e.matches('.sol'),j=G>=0&&last==='p'&&(sol||glen<=66);if(!j)fresh();let S=sol?[...e.children].flatMap(x=>x.matches('ol')?[...x.children]:[x]):e.matches('ul,ol')?[...e.children]:e.matches('.cards,.flow')?[...e.children]:null;
-   if(e.matches('.tw')){const r=$$('tr',e).slice(1),c=r.flatMap(x=>[...x.children]);if(r.length<=6&&!e.matches('.pic')&&c.reduce((a,x)=>a+tlen(x),0)/c.length>=8)S=r}
+  else{const sol=e.matches('.sol'),j=G>=0&&last==='p'&&(sol||glen<=66);if(!j)fresh();let S=sol?[...e.children].flatMap(x=>x.matches('ol')?[...x.children]:[x]):e.matches(mk?'ul,ol,.cards,.flow':'ol,.flow')?[...e.children]:null;
+   if(mk&&e.matches('.tw')){const r=$$('tr',e).slice(1),c=r.flatMap(x=>[...x.children]);if(r.length<=6&&!e.matches('.pic')&&c.reduce((a,x)=>a+tlen(x),0)/c.length>=8)S=r}
    if(S)S.forEach((x,i)=>put(x,i===0&&j&&!sol?k:x.matches('.sm')&&sol?k:++k));else put(e,j?k:++k)}
   e.dataset.g=G;if(own||last==='')last=ty;glen+=n}
  return k}
