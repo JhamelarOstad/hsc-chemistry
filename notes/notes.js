@@ -56,11 +56,13 @@ const scrOf=e=>e.closest&&e.closest('.scr');
 const trace=(()=>{const cache=new Map;return(k,p,w,h)=>{const id=[k,JSON.stringify(p),Math.round(w),Math.round(h)].join();if(cache.has(id))return cache.get(id);const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d'),P=[],XY={moveTo:0,lineTo:0,arc:0,ellipse:0,fillRect:0,strokeRect:0,rect:0,roundRect:0,fillText:1,strokeText:1,drawImage:1};
  const G=new Proxy(g,{get(o,n){const v=o[n];if(typeof v!=='function')return v;return(...a)=>{if(n in XY){const j=XY[n],m=o.getTransform();P.push([m.a*a[j]+m.c*a[j+1]+m.e,m.b*a[j]+m.d*a[j+1]+m.f])}return v.apply(o,a)}},set(o,n,v){o[n]=v;return true}});
  let out=P;try{Fig[k](G,{x:14,y:10,w:w-28,h:h-20},3.4,p)}catch(e){out=null}if(cache.size>60)cache.clear();cache.set(id,out);return out}})();
+// Figures are drawn on a page zoomed by Draw.k, so places in them are kept in page units
+const zoom=()=>typeof Draw!=='undefined'&&Draw.k||1;
 function figPlace(a){const e=figs[a.f];if(!e||getComputedStyle(e).visibility==='hidden')return null;const r=rectOf(e);if(!r.w||!r.h)return null;const c=r.w/2,d=r.h/2;
- if(e.matches('.fig')){const s=Math.min(r.w,r.h)/Math.min(a.w,a.h);let x=a.x/a.w*r.w,y=a.y/a.h*r.h;
-  if(Math.abs(r.w-a.w)<1&&Math.abs(r.h-a.h)<1)x=a.x,y=a.y;
-  else if(typeof Draw!=='undefined'&&Draw.f&&Draw.box===e){const P=trace(...Draw.f,a.w,a.h),Q=trace(...Draw.f,r.w,r.h);if(P&&Q&&P.length&&P.length===Q.length){let j=0,m=1/0;P.forEach((p,i)=>{const z=(p[0]-a.x)**2+(p[1]-a.y)**2;if(z<m)m=z,j=i});x=Q[j][0]+(a.x-P[j][0])*s;y=Q[j][1]+(a.y-P[j][1])*s}}
-  return {x:r.x+x,y:r.y+y,u:Math.min(r.w,r.h)/20,in:r}}
+ if(e.matches('.fig')){const z=zoom(),w=r.w/z,h=r.h/z,s=Math.min(w,h)/Math.min(a.w,a.h);let x=a.x/a.w*w,y=a.y/a.h*h;
+  if(Math.abs(w-a.w)<1&&Math.abs(h-a.h)<1)x=a.x,y=a.y;
+  else if(typeof Draw!=='undefined'&&Draw.f&&Draw.box===e){const P=trace(...Draw.f,a.w,a.h),Q=trace(...Draw.f,w,h);if(P&&Q&&P.length&&P.length===Q.length){let j=0,m=1/0;P.forEach((p,i)=>{const z=(p[0]-a.x)**2+(p[1]-a.y)**2;if(z<m)m=z,j=i});x=Q[j][0]+(a.x-P[j][0])*s;y=Q[j][1]+(a.y-P[j][1])*s}}
+  return {x:r.x+x*z,y:r.y+y*z,u:Math.min(r.w,r.h)/20,in:r}}
  const v=e.viewBox&&e.viewBox.baseVal,q=v&&v.width?Math.min(r.w/v.width,r.h/v.height):1,W=v&&v.width?v.width*q:r.w,H=v&&v.width?v.height*q:r.h;
  return {x:r.x+c+a.x*W,y:r.y+d+a.y*H,u:Math.min(W,H)/20,in:scrOf(e)?area(scrOf(e)):r,clip:scrOf(e)}}
 // The part of the stage a note may be in: its whole scrolling column, or the full stage
@@ -69,7 +71,7 @@ const area=s=>{if(!s)return {x:0,y:0,w:stage.clientWidth,h:stage.clientHeight};c
 // Anchor for a new note at (x,y)
 function anchor(x,y){const st={px:+(x/stage.clientWidth).toFixed(4),py:+(y/stage.clientHeight).toFixed(4)};
  for(let i=0;i<figs.length;i++){const e=figs[i],r=rectOf(e);if(x<r.x||y<r.y||x>r.x+r.w||y>r.y+r.h||getComputedStyle(e).visibility==='hidden'||e.closest('.start,.bye'))continue;
-  if(e.matches('.fig'))return {f:i,x:Math.round(x-r.x),y:Math.round(y-r.y),w:Math.round(r.w),h:Math.round(r.h),...st};
+  if(e.matches('.fig')){const z=zoom(),R=v=>Math.round(v/z);return {f:i,x:R(x-r.x),y:R(y-r.y),w:R(r.w),h:R(r.h),...st}}
   const o=figPlace({f:i,x:0,y:0}),q=o.u*20,v=e.viewBox.baseVal,W=v&&v.width?q*v.width/Math.min(v.width,v.height):r.w,H=v&&v.width?q*v.height/Math.min(v.width,v.height):r.h;return {f:i,x:+((x-o.x)/W).toFixed(4),y:+((y-o.y)/H).toFixed(4),...st}}
  const pane=$$('.pane',stage).find(p=>{const r=rectOf(p);return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h});let best=null,m=1/0;
  for(const B of blocks.values()){if(pane&&!pane.contains(B.el))continue;B.a.forEach((a,i)=>{const r=shown(a);if(!r)return;const dx=Math.max(r.x-x,0,x-r.x-r.w),dy=Math.max(r.y-y,0,y-r.y-r.h),d=Math.hypot(dx,dy*1.4);if(d<m)m=d,best={b:B.k,i,...st}})}
@@ -181,7 +183,7 @@ $('#top').insertBefore(bar,$('#prev'));
 const CLOUD=ico('<path d="M7 18.500a4.500 4.500 0 0 1-.500-8.970A6 6 0 0 1 18 10.500a4 4 0 0 1 0 8z"/>'),clouds=['cloud','cloud0'].map(i=>el(`<button type="button" id="${i}" class="ib ntc" aria-label="My notes and sync" title="My notes and sync">${CLOUD}</button>`));$('#top').insertBefore(clouds[0],$('#prev'));app.append(clouds[1]);clouds.forEach(b=>b.onclick=e=>{e.stopPropagation();panel()});
 const popup=el('<div id="ntp" hidden><div class="sw"></div><div class="sz"></div></div>',app);
 const keep=()=>{try{localStorage.setItem('hscnotes-look',JSON.stringify(look))}catch(e){}};
-function swatches(a,b,S,fn){a.innerHTML=INK.map((c,i)=>`<button type="button" aria-label="${INKNAME[i]}" aria-pressed="${S.c===i}" style="--c:${c}"></button>`).join('');b.innerHTML=['Small','Medium','Large'].map((n,i)=>`<button type="button" aria-label="${n}" aria-pressed="${S.z===i}"><i style="--z:${[6,11,18][i]}px"></i></button>`).join('');$$('button',a).forEach((x,i)=>x.onclick=()=>{S.c=i;fn()});$$('button',b).forEach((x,i)=>x.onclick=()=>{S.z=i;fn()})}
+function swatches(a,b,S,fn){a.innerHTML=INK.map((c,i)=>`<button type="button" aria-label="${INKNAME[i]}" aria-pressed="${S.c===i}" style="--c:${c}"></button>`).join('');b.innerHTML=['Small','Medium','Large'].map((n,i)=>`<button type="button" aria-label="${n}" aria-pressed="${S.z===i}"><i style="--z:${[.14,.25,.41][i]}"></i></button>`).join('');$$('button',a).forEach((x,i)=>x.onclick=()=>{S.c=i;fn()});$$('button',b).forEach((x,i)=>x.onclick=()=>{S.z=i;fn()})}
 function pop(o){popup.hidden=!o;if(o){const f=()=>{swatches($('.sw',popup),$('.sz',popup),look[tool],f);keep();state()};f()}}
 function state(){$$('.tl',bar).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===tool));const c=$('.cl',bar);c.disabled=tool==='erase';$('i',c).style.background=INK[(look[tool]||look.pen).c];$('.un',bar).disabled=!undo.length;$('.re',bar).disabled=!redo.length;lay.dataset.tool=tool}
 function mode(v){if(v===on)return;on=v;document.body.classList.toggle('noting',on);btn.setAttribute('aria-pressed',on);pop(false);last=null;if(on){hidden=false;undo=[];redo=[];toc(false);if(!localStorage.getItem('hscnotes-hi')){say('Write with one finger. Scroll with two.');try{localStorage.setItem('hscnotes-hi','1')}catch(e){}}}else{act=null;down.clear();clearLive();if(typeof NoteSync!=='undefined')NoteSync.nudge()}state();dirty=true}

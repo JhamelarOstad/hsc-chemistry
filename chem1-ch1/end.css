@@ -1,5 +1,5 @@
 /* Site link, credits and closing screen. The same file is in every lesson folder. */
-#site{position:absolute;z-index:3;top:.3em;left:50%;transform:translateX(-50%);font-size:max(12px,.8em);line-height:1.3;font-weight:560;color:var(--link);text-decoration:none;white-space:nowrap;padding:.3em .9em;border-radius:1.2em;transition:background .2s}
+#site{position:absolute;z-index:3;top:.3em;left:50%;transform:translateX(-50%);font-size:max(min(12px,var(--f)),.8em);line-height:1.3;font-weight:560;color:var(--link);text-decoration:none;white-space:nowrap;padding:.3em .9em;border-radius:1.2em;transition:background .2s}
 #site:hover{background:var(--high)}#site:focus-visible,.bye a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #top #where{max-width:32%}#top #bar{align-self:flex-end;margin-bottom:.55em}
 .bare #site{top:.9em}#app:has(.bye) #site{visibility:hidden}
@@ -19,3 +19,9 @@
 .bye .msg a{font-size:calc(var(--u)*6);line-height:1;font-weight:740;letter-spacing:-.025em;white-space:nowrap;text-decoration:none;color:#fff;background:var(--main);padding:.45em .7em .5em;border-radius:.95em}
 .bye .hm{position:absolute;bottom:calc(var(--H)*.06);left:50%;transform:translateX(-50%);z-index:1}
 @media (prefers-reduced-motion:reduce){.bye .bz{animation:none}}
+/* narrow windows: fewer topic cards in a row. Short screens: the exam's number panel fits without scrolling */
+body.slim:not(.short) .home .grid{grid-template-columns:repeat(auto-fit,minmax(13em,1fr));grid-template-rows:none}body.slim:not(.short) .tc{font-size:1em}.slim .tc.ex{grid-column:auto}
+.short .exam .clock{font-size:1.9em}.short .exam .nums{gap:.3em}.short .exam .nums button{aspect-ratio:1.35;border-radius:1em}.short .exam>.pane:last-child .scr{padding:.5em .8em!important}.short .exam>.pane:last-child .in{gap:.4em}.short .exam>.pane:last-child .btn{min-height:calc(var(--tap)*.86);padding-block:.2em}
+/* exam: "Tap again to lock" must not cover a short answer */
+.x2 .opt:has(em){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 .75em;padding-block:.2em}.x2 .opt:has(em) u{grid-row:1/3}.x2 .opt em{grid-column:2;margin:0;font-size:.66em;line-height:1.15;white-space:normal}
+.stem>p{justify-self:stretch}
