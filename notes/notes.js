@@ -188,7 +188,7 @@ function mode(v){if(v===on)return;on=v;document.body.classList.toggle('noting',o
 btn.onclick=e=>{e.stopPropagation();mode(true)};
 $('.dn',bar).onclick=()=>mode(false);$$('.tl',bar).forEach(b=>b.onclick=()=>{const same=tool===b.dataset.k;tool=b.dataset.k;last=null;pop(same&&tool!=='erase'&&popup.hidden);state()});
 $('.cl',bar).onclick=()=>pop(popup.hidden);$('.un',bar).onclick=()=>back(undo,redo,0);$('.re',bar).onclick=()=>back(redo,undo,1);
-addEventListener('keydown',e=>{if(dlg&&!dlg.hidden){if(e.key==='Escape')dlg.hidden=true;if(!e.target.closest('input,button'))e.preventDefault();if(e.key!=='Tab')e.stopImmediatePropagation();return}
+addEventListener('keydown',e=>{if(dlg&&!dlg.hidden){if(e.key==='Escape'){const n=$('.nn',dlg);n?n.click():dlg.hidden=true}if(!e.target.closest('input,button'))e.preventDefault();if(e.key!=='Tab')e.stopImmediatePropagation();return}
  if(!on||ed)return;if(e.key==='Escape'){mode(false);e.stopImmediatePropagation()}else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();e.key.toLowerCase()==='y'||e.shiftKey?back(redo,undo,1):back(undo,redo,0)}},true);
 
 const toast=el('<div id="ntm" role="status" hidden></div>',app);
@@ -203,6 +203,8 @@ function panel(){pop(false);if(!dlg){dlg=el('<div id="ntd" hidden><div role="dia
  rows.forEach(r=>{const T=TOPICS[r.t-1],b=el('<button type="button"><b></b><small></small></button>',$('.ls',D));$('b',b).textContent=`${r.t}. ${T?T.name:''}: ${r.sec}`;$('small',b).textContent=r.x||`${r.c} ${r.c>1?'marks':'mark'}`;b.onclick=()=>{dlg.hidden=true;go(r)}});
  $('.x',D).onclick=()=>dlg.hidden=true;const h=$('.hide',D);if(h)h.onclick=()=>{hidden=!hidden;if(hidden)mode(false);sig='-';dlg.hidden=true};
  if(typeof NoteSync!=='undefined')NoteSync.fill($('.sync',D));dlg.hidden=false;$('.x',D).focus()}
+// A warning over the panel. Resolves true only when the person presses the button named yes.
+function ask(title,lines,yes){return new Promise(ok=>{const a=el('<div class="ntask"><div role="alertdialog" aria-modal="true"><h2></h2><ul></ul><div class="row"><button type="button" class="ntl ny"></button><button type="button" class="btn nn">Cancel</button></div></div></div>',dlg);$('h2',a).textContent=title;lines.forEach(t=>{const l=document.createElement('li');l.textContent=t;$('ul',a).append(l)});$('.ny',a).textContent=yes;const f=v=>{a.remove();ok(v)};$('.ny',a).onclick=()=>f(true);$('.nn',a).onclick=()=>f(false);$('.nn',a).focus()})}
 // If screens were added since, look for the same screen elsewhere in the topic
 function go(r){if(!TOPICS[r.t-1])return;const n=App.beats(r.t).length;let i=r.i;if(keyOf(r.t,i)!==r.s){for(let d=1;d<n;d++){if(keyOf(r.t,r.i+d)===r.s){i=r.i+d;break}if(r.i>=d&&keyOf(r.t,r.i-d)===r.s){i=r.i-d;break}}}hidden=false;App.open(r.t,Math.min(i,n-1))}
 
@@ -211,5 +213,5 @@ new MutationObserver(()=>dirty=true).observe(stage,{childList:true,subtree:true,
 stage.addEventListener('scroll',()=>sig&&render(true),{passive:true,capture:true});
 function tick(){requestAnimationFrame(tick);if(document.hidden)return;const L=onLesson();btn.disabled=!L;clouds[1].hidden=App.r!=='start';document.body.classList.toggle('slim',app.clientWidth<720);if(on&&!L)mode(false);lay.hidden=!L;if(!L){sig='';return}lay.style.cssText=`left:${stage.offsetLeft}px;top:${stage.offsetTop}px;width:${stage.clientWidth}px;height:${stage.clientHeight}px`;try{render()}catch(e){if(!tick.e){tick.e=1;console.error(e)}}}
 state();load().then(()=>requestAnimationFrame(tick));
-return {LESSON,STORE,DB,INK,load,panel,say,el,mode,clouds,close(){if(dlg)dlg.hidden=true},keyOf,get items(){return items},get hits(){return hits},get open(){return dlg&&!dlg.hidden},refresh(){if(this.open)panel()}};
+return {LESSON,STORE,DB,INK,load,panel,say,el,ask,mode,clouds,close(){if(dlg)dlg.hidden=true},keyOf,get items(){return items},get hits(){return hits},get open(){return dlg&&!dlg.hidden},refresh(){if(this.open)panel()}};
 })();
