@@ -29,3 +29,4 @@
 /* small phones: the two extra buttons must not touch the site link */
 .slim #top{gap:.25em}.slim #top .ib{min-width:34px;width:34px}.slim #top .ib.go{width:42px}.slim #top #where{max-width:27%}.slim #top~#site,.slim #site{transform:translateX(-68%);padding-inline:.3em}.slim:has(.start,.trib,.bye) #site{transform:translateX(-50%)}
 .short .start .co{font-size:.82em}
+.au{display:flex;align-items:center;gap:.6em;min-height:40px;font-weight:600;cursor:pointer}.au input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}.au input:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--ink);transition:translate .2s}.au input:checked{background:var(--main)}.au input:checked:before{translate:20px 0}.au input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
